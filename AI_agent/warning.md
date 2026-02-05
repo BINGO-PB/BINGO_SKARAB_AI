@@ -1,19 +1,19 @@
-# ⚠️ Aviso Importante
+# ⚠️ Important Notice
 
-Este é um sistema de assistência por IA para análise do projeto SKARAB BINGO.
+This is an AI assistance system for analyzing the BINGO SKARAB project.
 
-## Importante Saber
+## Important Information
 
-- **Custo**: Cada consulta utiliza tokens da API DeepSeek
-- **Limitação**: O contexto é limitado a ~4000 tokens por resposta
-- **Privacidade**: As questões e arquivos são processados pela API externa
-- **Autenticação**: Requer login via GitHub (acesso BINGO-PB)
+- **Cost**: Each query consumes API tokens from DeepSeek
+- **Limitation**: Context is limited to ~4000 tokens per response
+- **Privacy**: Questions and files are processed by external API
+- **Authentication**: Requires GitHub login (BINGO-PB team membership)
 
-## Uso Responsável
+## Responsible Use
 
-- ✅ Use para análise e documentação do projeto
-- ✅ Faça perguntas específicas e bem-estruturadas
-- ⚠️ Evite múltiplas queries redundantes (economiza custos)
-- ❌ Não compartilhe informações sensíveis do projeto
+- ✅ Use for analysis and documentation of the project
+- ✅ Ask specific, well-structured questions
+- ⚠️ Avoid redundant queries (saves costs)
+- ❌ Don't share sensitive project information
 
-Clique em "Li e concordo" para continuar.
+Click "I Read & Agree" to continue.

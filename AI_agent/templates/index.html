@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKARAB BINGO - Assistente IA</title>
+    <title>SKARAB BINGO - AI Assistant</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -739,41 +739,41 @@
             </div>
             <div class="header-content">
                 <h1>SKARAB BINGO</h1>
-                <p class="subtitle">Assistente IA para análise do backend digital</p>
+                <p class="subtitle">AI Assistant for Digital Backend Analysis</p>
             </div>
             <div class="auth-actions">
                 <div class="auth-user" id="auth-user"></div>
-                <button class="auth-button" id="auth-button" onclick="handleAuth()">Entrar</button>
+                <button class="auth-button" id="auth-button" onclick="handleAuth()">Sign In</button>
             </div>
         </header>
 
         <div class="content">
             <div class="sidebar">
                 <div class="sidebar-section">
-                    <div class="sidebar-title">Navegador</div>
+                    <div class="sidebar-title">File Explorer</div>
                     <div class="file-browser" id="file-browser">
                     </div>
-                    <button class="action-btn" id="what-does-btn" onclick="sendQuickQuestion()">O que isso faz?</button>
+                    <button class="action-btn" id="what-does-btn" onclick="sendQuickQuestion()">What Does This Do?</button>
                 </div>
 
                 <div class="sidebar-section">
-                    <div class="sidebar-title">Informações</div>
+                    <div class="sidebar-title">Information</div>
                     <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
-                        Selecione arquivos ou pastas para obter análises detalhadas sobre funcionalidades e uso.
+                        Select files or folders to get detailed analysis about features and usage.
                     </p>
                 </div>
 
                 <div class="sidebar-section">
                     <div class="sidebar-title">Logs</div>
-                    <div class="logs-viewer" id="logs-viewer">Carregando logs...</div>
+                    <div class="logs-viewer" id="logs-viewer">Loading logs...</div>
                 </div>
 
                 <div class="sidebar-section">
-                    <div class="sidebar-title">Estatísticas</div>
+                    <div class="sidebar-title">Statistics</div>
                     <div class="stats-box">
-                        <div class="stats-title">Total de tokens</div>
+                        <div class="stats-title">Total Tokens</div>
                         <div id="total-tokens">0</div>
-                        <div class="stats-title" style="margin-top: 10px;">Últimos logins</div>
+                        <div class="stats-title" style="margin-top: 10px;">Latest Logins</div>
                         <ul class="stats-list" id="last-logins"></ul>
                     </div>
                 </div>
@@ -806,14 +806,14 @@
                     <div class="chat-history" id="chat-history">
                         <div class="message assistant">
                             <div class="message-content">
-                                <strong>Olá! 👋</strong><br>
-                                Sou seu assistente para o projeto SKARAB BINGO. Posso ajudar você a entender a arquitetura, funcionalidades e uso de qualquer arquivo ou módulo do projeto.<br><br>
-                                <strong>O que posso fazer:</strong><br>
-                                • Explicar código Python e Simulink<br>
-                                • Descrever funcionamento de firmwares<br>
-                                • Ajudar com configuração e uso<br>
-                                • Responder dúvidas técnicas<br><br>
-                                <em>Digite sua pergunta abaixo para começar!</em>
+                                <strong>Hello! 👋</strong><br>
+                                I'm your AI assistant for the SKARAB BINGO project. I can help you understand the architecture, features, and usage of any file or module in the project.<br><br>
+                                <strong>What I can do:</strong><br>
+                                • Explain Python and Simulink code<br>
+                                • Describe firmware functionality<br>
+                                • Help with configuration and usage<br>
+                                • Answer technical questions<br><br>
+                                <em>Type your question below to get started!</em>
                             </div>
                         </div>
                     </div>
@@ -830,7 +830,7 @@
                         <div class="input-actions">
                             <textarea
                                 id="user-input"
-                                placeholder="Digite sua pergunta aqui... Posso responder em português ou inglês!"
+                                placeholder="Ask your question here... I can respond in Portuguese or English!"
                                 rows="1"></textarea>
                             <button id="send-btn" onclick="sendQuestion()">
                                 <i class="fas fa-paper-plane"></i>
@@ -846,14 +846,14 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <i class="fas fa-exclamation-circle" style="color: var(--warning); font-size: 1.5rem;"></i>
-                    <h2>Aviso Importante</h2>
+                    <h2>Important Notice</h2>
                 </div>
                 <div class="modal-body" id="warning-content">
-                    Carregando...
+                    Loading...
                 </div>
                 <div class="modal-footer">
-                    <button class="modal-btn modal-btn-secondary" onclick="closeWarningModal()">Rejeitar</button>
-                    <button class="modal-btn modal-btn-primary" onclick="acceptWarning()">Li e concordo</button>
+                    <button class="modal-btn modal-btn-secondary" onclick="closeWarningModal()">Decline</button>
+                    <button class="modal-btn modal-btn-primary" onclick="acceptWarning()">I Read & Agree</button>
                 </div>
             </div>
         </div>
