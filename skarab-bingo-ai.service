@@ -1,0 +1,16 @@
+[Unit]
+Description=SKARAB BINGO AI Assistant (Docker)
+After=network.target docker.service
+Requires=docker.service
+Documentation=https://github.com/Rafffaelb/SKARAB_BINGO
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/lbaros/BAROSI/PYTHONIA/BINGO-PB/SKARAB_BINGO
+ExecStart=/usr/bin/docker compose -f /home/lbaros/BAROSI/PYTHONIA/BINGO-PB/SKARAB_BINGO/docker-compose.yml up --build -d
+ExecStop=/usr/bin/docker compose -f /home/lbaros/BAROSI/PYTHONIA/BINGO-PB/SKARAB_BINGO/docker-compose.yml down
+RemainAfterExit=true
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
