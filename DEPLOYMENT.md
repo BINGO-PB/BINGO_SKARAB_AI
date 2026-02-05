@@ -10,24 +10,30 @@
 
 ## 📍 Acesso
 
-### ✅ Acesso Local (Recomendado)
+### ✅ Acesso Local (Recomendado - FUNCIONAL)
 ```bash
-# HTTP via Docker port mapping (8600:5000) - FUNCIONAL
+# HTTP via Docker port mapping (8600:5000)
 http://localhost:8600
 curl http://localhost:8600/
+
+# HTTPS via Nginx (porta 443)
+https://localhost:443/api/bingo-ai/
+curl -k https://localhost:443/api/bingo-ai/
 ```
 
-### Acesso Externo (Opcional - Requer Nginx)
+### 📊 Portas Mapeadas
+- **8600** → Flask (8600:5000) - ✅ Funcional
+- **443** → Nginx BINGO (porta 443) - ✅ Configurado
+- **8443** → Nginx JupyterHub (8443:8443) - ✅ Funcional
+
+### Acesso Interno (Docker Network)
 ```bash
-# Via Nginx proxy (requer configuração e nginx container rodando)
-# Atualmente não funciona - use localhost:8600 como alternativa
-curl http://skarab-bingo-ai:5000/ # (interno, rede Docker)
-```
+# Via container name (jupyterhub-net)
+curl http://skarab-bingo-ai:5000/
 
-### Status
-- ✅ **localhost:8600** - Funcional (acesso local direto)
-- ⚠️ **IP externo** - Requer configuração adicional do nginx
-- ✅ **Container interno** - Acessível via jupyterhub-net
+# Via Nginx interno
+curl https://150.165.37.54/api/bingo-ai/
+```
 
 
 ## 🔧 Configurações
@@ -113,20 +119,22 @@ cd docker && docker compose logs -f skarab-ai
 
 ## 🔗 Endpoints
 
-| Endpoint | Status |
-|----------|--------|
-| `http://localhost:8600` | ✅ Funcional |
-| `http://localhost:8600/` | ✅ Web UI |
-| `http://localhost:8600/stats` | ✅ Métricas |
-| `http://localhost:8600/warning` | ✅ Warning modal |
-| `http://localhost:8600/ask` | ✅ API questions |
+| Endpoint | Protocolo | Status |
+|----------|-----------|--------|
+| `http://localhost:8600` | HTTP | ✅ Funcional |
+| `https://localhost:443/api/bingo-ai/` | HTTPS | ✅ Configurado |
+| `http://localhost:8600/stats` | HTTP | ✅ Funcional |
+| `http://localhost:8600/warning` | HTTP | ✅ Funcional |
+| `http://localhost:8600/ask` | HTTP | ✅ Funcional |
+| JupyterHub | HTTPS 8443 | ✅ Funcional |
 
 ## ⚠️ Notas Importantes
 
-1. **localhost:8600** é o acesso **local recomendado** e funcional
-2. Acesso via IP externo requer configuração adicional do nginx/proxy
-3. O container está pronto para produção e funcional
-4. Use `docker compose logs` para troubleshooting
+1. **localhost:8600** - Acesso HTTP local direto (recomendado para desenvolvimento)
+2. **localhost:443/api/bingo-ai/** - Acesso HTTPS via Nginx (para testes)
+3. Porta **443** → Nginx BINGO | Porta **8443** → JupyterHub
+4. Container está pronto para produção
+5. Use `docker compose logs` para troubleshooting
 
 ## 📝 Arquivos
 
