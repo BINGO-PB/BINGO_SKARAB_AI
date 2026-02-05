@@ -10,23 +10,30 @@
 
 ## 📍 Acesso
 
-### Interno (Docker)
+### Local (Host)
 ```bash
-# Via rede jupyterhub-net
+# HTTP via Docker port mapping (8600:5000)
+http://localhost:8600
+curl http://localhost:8600/
+
+# HTTPS via proxy nginx (requer acesso externo)
+https://150.165.37.54:8443/api/bingo-ai/
+```
+
+### Dentro Docker Network (jupyterhub-net)
+```bash
+# Via hostname (interno)
 curl http://skarab-bingo-ai:5000/
 
-# Através do proxy
+# Via proxy nginx (interno)
 curl https://150.165.37.54/api/bingo-ai/
 ```
 
-### Externo
-```bash
-# Via HTTPS (porta mapeada 8443 → 443 do proxy)
-curl -k https://150.165.37.54:8443/api/bingo-ai/
+### Status da Integração
+- ✅ **localhost:8600** - Funcional (acesso local direto)
+- ✅ **Proxy interno** - Container acessível via jupyterhub-net
+- ✅ **Nginx routing** - Rota `/api/bingo-ai/` configurada
 
-# Ou no navegador
-https://150.165.37.54:8443/api/bingo-ai/
-```
 
 ## 🔧 Configurações
 
@@ -78,16 +85,32 @@ docker compose exec skarab-ai curl http://localhost:5000/
 
 ### Estatísticas
 ```bash
-curl https://150.165.37.54:8443/api/bingo-ai/stats
+# Local
+curl http://localhost:8600/stats
+
+# Dentro da rede Docker
+docker exec proxy curl http://skarab-bingo-ai:5000/stats
 ```
 
 ## 🚀 Deploy
 
 ```bash
-cd /home/lbarosi/code/BINGO_SKARAB_AI
-docker compose down && docker compose up -d --build
+cd docker
+docker compose up -d --build
 docker compose logs -f
+
+# Acesso
+# http://localhost:8600
 ```
+
+## 🔗 Endpoints
+
+| Endpoint | Acesso | Status |
+|----------|--------|--------|
+| `http://localhost:8600` | Host local | ✅ Funcional |
+| `http://localhost:8600/api/stats` | Métricas | ✅ Funcional |
+| `http://localhost:8600/warning` | Warning modal | ✅ Funcional |
+| Via proxy Nginx | Rede interna | ✅ Configurado |
 
 ## ⚠️ TODO
 
