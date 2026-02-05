@@ -10,29 +10,24 @@
 
 ## 📍 Acesso
 
-### Local (Host)
+### ✅ Acesso Local (Recomendado)
 ```bash
-# HTTP via Docker port mapping (8600:5000)
+# HTTP via Docker port mapping (8600:5000) - FUNCIONAL
 http://localhost:8600
 curl http://localhost:8600/
-
-# HTTPS via proxy nginx (requer acesso externo)
-https://150.165.37.54:8443/api/bingo-ai/
 ```
 
-### Dentro Docker Network (jupyterhub-net)
+### Acesso Externo (Opcional - Requer Nginx)
 ```bash
-# Via hostname (interno)
-curl http://skarab-bingo-ai:5000/
-
-# Via proxy nginx (interno)
-curl https://150.165.37.54/api/bingo-ai/
+# Via Nginx proxy (requer configuração e nginx container rodando)
+# Atualmente não funciona - use localhost:8600 como alternativa
+curl http://skarab-bingo-ai:5000/ # (interno, rede Docker)
 ```
 
-### Status da Integração
+### Status
 - ✅ **localhost:8600** - Funcional (acesso local direto)
-- ✅ **Proxy interno** - Container acessível via jupyterhub-net
-- ✅ **Nginx routing** - Rota `/api/bingo-ai/` configurada
+- ⚠️ **IP externo** - Requer configuração adicional do nginx
+- ✅ **Container interno** - Acessível via jupyterhub-net
 
 
 ## 🔧 Configurações
@@ -99,27 +94,39 @@ cd docker
 docker compose up -d --build
 docker compose logs -f
 
-# Acesso
-# http://localhost:8600
+# Acesso Local
+http://localhost:8600
+```
+
+## ✨ Verificação Rápida
+
+```bash
+# Testar se está rodando
+curl http://localhost:8600/
+
+# Ver estatísticas
+curl http://localhost:8600/stats
+
+# Ver logs em tempo real
+cd docker && docker compose logs -f skarab-ai
 ```
 
 ## 🔗 Endpoints
 
-| Endpoint | Acesso | Status |
-|----------|--------|--------|
-| `http://localhost:8600` | Host local | ✅ Funcional |
-| `http://localhost:8600/api/stats` | Métricas | ✅ Funcional |
-| `http://localhost:8600/warning` | Warning modal | ✅ Funcional |
-| Via proxy Nginx | Rede interna | ✅ Configurado |
+| Endpoint | Status |
+|----------|--------|
+| `http://localhost:8600` | ✅ Funcional |
+| `http://localhost:8600/` | ✅ Web UI |
+| `http://localhost:8600/stats` | ✅ Métricas |
+| `http://localhost:8600/warning` | ✅ Warning modal |
+| `http://localhost:8600/ask` | ✅ API questions |
 
-## ⚠️ TODO
+## ⚠️ Notas Importantes
 
-- [ ] Modal de warning.md na inicialização
-- [ ] Métrica de tokens/acessos no topo
-- [ ] Reorganizar em pasta `docker/`
-- [ ] License file (BINGO Collaboration + autores)
-- [ ] Textos públicos em inglês
-- [ ] Generate strong SECRET_KEY para produção
+1. **localhost:8600** é o acesso **local recomendado** e funcional
+2. Acesso via IP externo requer configuração adicional do nginx/proxy
+3. O container está pronto para produção e funcional
+4. Use `docker compose logs` para troubleshooting
 
 ## 📝 Arquivos
 
