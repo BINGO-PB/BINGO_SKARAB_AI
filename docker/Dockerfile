@@ -28,5 +28,5 @@ WORKDIR /app/AI_agent
 # Expose port
 EXPOSE 5000
 
-# Run the application
-CMD ["python", "server.py"]
+# Run the application with gunicorn
+CMD ["gunicorn", "--workers=4", "--worker-class=sync", "--bind=0.0.0.0:5000", "--timeout=120", "--access-logfile=-", "--error-logfile=-", "server:app"]

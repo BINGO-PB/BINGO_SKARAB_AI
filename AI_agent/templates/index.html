@@ -307,6 +307,52 @@
             text-align: center;
         }
 
+        /* ========== METRICS ALERT ========== */
+        .metrics-alert {
+            background: linear-gradient(135deg, #e6f0ff 0%, #fff0e6 100%);
+            border: 1px solid #0066cc;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.9rem;
+        }
+
+        .metrics-alert-icon {
+            color: var(--primary);
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .metrics-content {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
         /* ========== CHAT AREA ========== */
         .chat-wrapper {
             background: var(--bg-white);
@@ -546,6 +592,143 @@
         ::-webkit-scrollbar-thumb:hover {
             background: var(--text-secondary);
         }
+
+        /* ========== MODAL ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-white);
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .modal-body {
+            padding: 24px;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .modal-body h1, .modal-body h2, .modal-body h3 {
+            margin-top: 16px;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .modal-body h1:first-child, .modal-body h2:first-child, .modal-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .modal-body ul, .modal-body ol {
+            margin-left: 20px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .modal-body li {
+            margin-bottom: 4px;
+        }
+
+        .modal-body code {
+            background: var(--bg-light);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            background: var(--bg-light);
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 0.9rem;
+        }
+
+        .modal-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
     </style>
 </head>
 <body>
@@ -597,6 +780,24 @@
             </div>
 
             <div class="chat-wrapper">
+                <div class="metrics-alert">
+                    <i class="fas fa-chart-line metrics-alert-icon"></i>
+                    <div class="metrics-content">
+                        <div class="metric-item">
+                            <span class="metric-label">💰 Tokens Usados</span>
+                            <span class="metric-value" id="metrics-tokens">0</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">👥 Acessos</span>
+                            <span class="metric-value" id="metrics-accesses">0</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">🤖 Chamadas IA</span>
+                            <span class="metric-value" id="metrics-calls">0</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="chat-header">
                     <div class="chat-title">Chat</div>
                 </div>
@@ -636,6 +837,23 @@
                             </button>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warning Modal -->
+        <div class="modal" id="warning-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <i class="fas fa-exclamation-circle" style="color: var(--warning); font-size: 1.5rem;"></i>
+                    <h2>Aviso Importante</h2>
+                </div>
+                <div class="modal-body" id="warning-content">
+                    Carregando...
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn modal-btn-secondary" onclick="closeWarningModal()">Rejeitar</button>
+                    <button class="modal-btn modal-btn-primary" onclick="acceptWarning()">Li e concordo</button>
                 </div>
             </div>
         </div>
@@ -773,6 +991,19 @@
                 const response = await fetch('/stats');
                 const data = await response.json();
                 totalTokensEl.textContent = data.total_tokens ?? 0;
+                
+                // Update metrics alert
+                document.getElementById('metrics-tokens').textContent = (data.total_tokens ?? 0).toLocaleString();
+                
+                // Count unique accesses (unique users)
+                const uniqueUsers = new Set((data.per_user || {}).map(() => 1).length);
+                const accesses = Object.keys(data.per_user || {}).length;
+                document.getElementById('metrics-accesses').textContent = accesses;
+                
+                // Count AI calls (sum of last_logins entries = number of calls)
+                const aiCalls = (data.last_logins || []).length;
+                document.getElementById('metrics-calls').textContent = aiCalls;
+                
                 lastLoginsEl.innerHTML = '';
                 (data.last_logins || []).forEach(entry => {
                     const item = document.createElement('li');
@@ -877,10 +1108,50 @@
             sendQuestion(`O que isso faz? Explique os arquivos/pastas selecionados:\n${filesBlock}`);
         }
 
+        // Warning Modal Functions
+        async function loadWarning() {
+            try {
+                const response = await fetch('/warning');
+                const data = await response.json();
+                if (data.content) {
+                    const modal = document.getElementById('warning-modal');
+                    const content = document.getElementById('warning-content');
+                    content.innerHTML = marked.parse(data.content);
+                    modal.classList.add('active');
+                    // Disable body scroll
+                    document.body.style.overflow = 'hidden';
+                }
+            } catch (error) {
+                console.error('Error loading warning:', error);
+            }
+        }
+
+        function closeWarningModal() {
+            const modal = document.getElementById('warning-modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function acceptWarning() {
+            // Save to localStorage
+            localStorage.setItem('warning-accepted', 'true');
+            closeWarningModal();
+        }
+
+        function shouldShowWarning() {
+            return !localStorage.getItem('warning-accepted');
+        }
+
         loadFileTree();
         refreshLogs();
         refreshStats();
         loadUser();
+        // Load warning modal on startup if not previously accepted
+        setTimeout(() => {
+            if (shouldShowWarning()) {
+                loadWarning();
+            }
+        }, 500);
         setInterval(refreshLogs, 5000);
         setInterval(refreshStats, 5000);
     </script>

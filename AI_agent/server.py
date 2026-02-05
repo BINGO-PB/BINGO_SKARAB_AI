@@ -158,6 +158,20 @@ def file_tree():
     return jsonify({"tree": tree})
 
 
+@app.route("/warning", methods=["GET"])
+def get_warning():
+    """Serve warning.md content for modal on startup."""
+    warning_file = Path(__file__).parent / "warning.md"
+    if not warning_file.exists():
+        return jsonify({"content": ""})
+    try:
+        with open(warning_file, "r", encoding="utf-8") as f:
+            content = f.read()
+        return jsonify({"content": content})
+    except Exception:
+        return jsonify({"content": ""})
+
+
 @app.route("/logs", methods=["GET"])
 def logs():
     limit = int(request.args.get("limit", 200))

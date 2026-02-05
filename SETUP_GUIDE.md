@@ -56,23 +56,7 @@ docker-compose down
 
 ```bash
 # 1. Copiar arquivo de serviço
-sudo cp skarab-bingo-ai.service /etc/systemd/system/
-
-# 2. Recarregar daemon
-sudo systemctl daemon-reload
-
-# 3. Iniciar serviço
-sudo systemctl start skarab-bingo-ai
-
-# 4. Ativar auto-start
-sudo systemctl enable skarab-bingo-ai
-
-# 5. Verificar status
-sudo systemctl status skarab-bingo-ai
-
-# 6. Ver logs
-sudo journalctl -u skarab-bingo-ai -f
-```
+sudo ./scripts/deploy.sh
 
 ## 4. Configuração de Autenticação GitHub
 
@@ -116,45 +100,6 @@ SKARAB_BINGO/
 ├── docker-compose.yml      # Orquestração Docker
 ├── deploy.sh               # Script de deploy
 └── skarab-bingo-ai.service # Serviço systemd
-```
-
-## 6. Troubleshooting
-
-### Erro: "ModuleNotFoundError: No module named 'flask'"
-```bash
-# Reinstalar dependências
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### Erro: "Port 5000 already in use"
-```bash
-# Encontrar processo usando porta
-lsof -i :5000
-
-# Matar processo (Linux)
-kill -9 <PID>
-
-# Ou use outra porta no .env
-PORT=5001
-```
-
-### Erro: "Connection refused" ao conectar em Docker
-```bash
-# Esperar container iniciar completamente
-docker-compose logs skarab-ai
-
-# Reconstruir imagem
-docker-compose build --no-cache
-```
-
-### Logs não aparecem
-```bash
-# Verificar arquivo de log
-cat AI_agent/logs/app.log
-
-# Ou ativar debug
-FLASK_ENV=development FLASK_DEBUG=True python server.py
 ```
 
 ## 7. Performance e Segurança

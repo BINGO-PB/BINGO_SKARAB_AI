@@ -1,10 +1,8 @@
-version: '3.9'
-
 services:
   skarab-ai:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: skarab-bingo-ai
     ports:
       - "8600:5000"
@@ -16,20 +14,23 @@ services:
       - PROJECT_ROOT=/app
       - PYTHONUNBUFFERED=1
     volumes:
-      - ./bitstream:/app/bitstream:ro
-      - ./src:/app/src:ro
-      - ./Nota_tecnica_SKARAB:/app/Nota_tecnica_SKARAB:ro
-      - ./AI_agent/logs:/app/logs
+      - ../bitstream:/app/bitstream:ro
+      - ../src:/app/src:ro
+      - ../Nota_tecnica_SKARAB:/app/Nota_tecnica_SKARAB:ro
+      - ../AI_agent/logs:/app/logs
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
     networks:
       - skarab-network
+      - jupyterhub-net
 
 networks:
   skarab-network:
     driver: bridge
+  jupyterhub-net:
+    external: true
