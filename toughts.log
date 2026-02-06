@@ -1,0 +1,548 @@
+services:
+  # =========================================================================
+  # NGINX - Central Reverse Proxy
+  # =========================================================================
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nginx-proxy
+    image: bingo-nginx:latest
+    restart: unless-stopped
+    
+    ports:
+      - "0.0.0.0:8080:80"
+      - "0.0.0.0:8443:443"
+      - "0.0.0.0:8600:8600"  # Port for SKARAB BINGO AI proxying
+
+    volumes:
+      # Configuration
+      - ./etc/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./etc/nginx/conf.d/:/etc/nginx/conf.d/:ro
+      - ./etc/nginx/sites-enabled/:/etc/nginx/sites-enabled/:ro
+      # SSL certificates (mount from host or use volumes)
+      # Adjust paths as needed
+      - ./etc/ssl/cert.pem:/etc/ssl/proxy/cert.pem:ro
+      - ./etc/ssl/cert-key.pem:/etc/ssl/proxy/cert-key.pem:ro
+      
+      # Logs
+      - ./logs:/var/log/nginx
+    
+    networks:
+      - bingo
+    
+    environment:
+      - TZ=UTC
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # Bridge network shared by all services
+  bingo:
+    name: bingo
+    external: true
+
+
+# =========================================================================
+# ARQUIVO: /home/lbarosi/code/nginx-central/etc/nginx/nginx.conf
+# DESCRIÇÃO: Configuração principal do Nginx (entry point)
+# ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
+# =========================================================================
+events {}
+
+http {
+    include /etc/nginx/conf.d/*.conf;
+}
+
+upstream jupyterhub {
+    server jupyterhub:8000;
+}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    '' close;
+}
+
+server {
+    listen 443 ssl;
+    server_name _;
+
+    ssl_certificate     /etc/ssl/proxy/cert.pem;
+    ssl_certificate_key /etc/ssl/proxy/cert-key.pem;
+
+    client_max_body_size 50M;
+
+    location / {
+        proxy_pass http://jupyterhub;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+
+        proxy_read_timeout 86400;
+    }
+}
+
+# =========================================================================
+# ARQUIVO: /home/lbarosi/code/BINGO_SKARAB_AI/docker/docker-compose.yml
+# DESCRIÇÃO: Configuração Docker Compose para aplicação SKARAB BINGO AI
+# ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
+# =========================================================================
+
+services:
+  skarab-ai:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: skarab-bingo-ai
+    #ports:
+      #- "0.0.0.0:5000:5000"
+    env_file:
+      - ../AI_agent/.env
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=False
+      - HOST=0.0.0.0
+      - PORT=5000
+      - PROJECT_ROOT=/app
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ../bitstream:/app/bitstream:ro
+      - ../src:/app/src:ro
+      - ../Nota_tecnica_SKARAB:/app/Nota_tecnica_SKARAB:ro
+      - ../AI_agent/logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - bingo
+
+networks:
+  # Bridge network shared by all services
+  bingo:
+    name: bingo
+    external: true
+
+# API Configuration
+API_KEY=sk-91d459f376224b969ada060cee2ff53e
+API_BASE_URL=https://api.deepseek.com/v1
+
+# Server Configuration
+FLASK_ENV=production
+FLASK_DEBUG=False
+HOST=150.165.37.54
+PORT=5000
+
+# Project Configuration
+PROJECT_ROOT=../
+BITSTREAM_PATH=../bitstream
+SRC_PATH=../src
+
+# GitHub OAuth (for future authentication)
+GITHUB_CLIENT_ID=Ov23liVvqr6KUFzMJqI6
+GITHUB_CLIENT_SECRET=000eae4427641cc09237af2df3e4b12469d8f362
+GITHUB_TEAM=bingo-pb
+
+# Auth
+FLASK_SECRET_KEY=bingo-pb
+REQUIRE_LOGIN=true
+
+# Tokens
+TOKENS_FILE=logs/token_totals.json
+
+# Logging
+LOG_LEVEL=WARNING
+LOG_FILE=logs/app.log
+
+# =========================================================================
+# ARQUIVO: /home/lbarosi/code/jupyterhub/docker-compose.yml
+# DESCRIÇÃO: Configuração Docker Compose para JupyterHub multi-user
+# ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
+# =========================================================================
+
+services:
+  # =========================================================================
+  # NGINX - JupyterHub SSL Proxy
+  # =========================================================================
+  # nginx:
+  #   image: nginx:1.27-alpine
+  #   container_name: jupyterhub-nginx
+  #   restart: unless-stopped
+    
+  #   ports:
+  #     - "0.0.0.0:8443:8443"
+  #     - "0.0.0.0:8787:8787"
+    
+  #   volumes:
+  #     - ./config_volume/nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./config_volume/certs:/etc/ssl/proxy:ro
+    
+  #   depends_on:
+  #     - jupyterhub
+    
+  #   networks:
+  #     - bingo
+
+  # =========================================================================
+  # JUPYTERHUB
+  # =========================================================================
+  jupyterhub:
+    build:
+      context: .
+      dockerfile: jupyterhub/jupyterhub.Dockerfile
+    image: hven-jupyterhub:5.0.0
+    container_name: jupyterhub
+    restart: unless-stopped
+   
+    networks:
+      - bingo
+
+    environment:
+      PYTHONUNBUFFERED: 1
+      DOCKER_HOST: unix:///run/docker.sock
+      # GitHub OAuth
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET}
+      OAUTH_CALLBACK_URL: ${OAUTH_CALLBACK_URL}
+      GITHUB_ORG: ${GITHUB_ORG:-BINGO-PB}
+      ADMIN_USERS: ${ADMIN_USERS:-lbarosi,barosil}
+      CONFIGPROXY_AUTH_TOKEN: ${CONFIGPROXY_AUTH_TOKEN}
+      BINGO_GID: 1001 #${BINGO_GID:-1001}
+      JUPYTERHUB_IP: ${JUPYTERHUB_IP}
+      JUPYTERHUB_PORT: ${JUPYTERHUB_PORT}
+      JUPYTERHUB_SSL_PORT: ${JUPYTERHUB_SSL_PORT}
+      JUPYTERHUB_CONTAINER_NAME: ${JUPYTERHUB_CONTAINER_NAME}
+      JUPYTERHUB_DATA: ${JUPYTERHUB_DATA}
+      JUPYTERHUB_USERS_HOME: ${JUPYTERHUB_USERS_HOME}
+      JUPYTERHUB_SHARE: ${JUPYTERHUB_SHARE}
+      JUPYTERHUB_UIRAPURU: ${JUPYTERHUB_UIRAPURU}
+
+    volumes:
+      - ./config_volume/customization:/srv/jupyterhub/custom
+      - ./config_volume/jupyterhub_config.py:/srv/config/jupyterhub_config.py:ro
+      - ./config_volume/customization:/srv/config/customization:ro
+      - /run/docker.sock:/run/docker.sock
+      - ./config_volume/jupyterhub_cookie_secret:/srv/jupyterhub/jupyterhub_cookie_secret:ro
+      - ./config_volume/proxy_auth_token:/srv/jupyterhub/proxy_auth_token:ro
+      - ./config_volume/images.json:/srv/jupyterhub/images.json:ro
+      - ./config_volume/announcement.txt:/srv/jupyterhub/announcement.txt:ro
+
+
+networks:
+  bingo:
+    name: bingo
+    driver: bridge
+    external: true
+
+""" JupyterHub Configuration File
+Service running JupyterHub with Docker Spawner and GitHub OAuth authentication.
+Mounting user home directories from host and shared data volume.
+Author: Luciano Barosi
+Date: 2026-02-02
+Contact: lbarosi@df.ufcg.edu.br
+"""
+
+
+import os
+import sys
+import json
+import shutil
+from markupsafe import Markup, escape
+from oauthenticator.github import GitHubOAuthenticator
+from dockerspawner import DockerSpawner
+
+try:
+    from markdown import markdown as md
+except Exception:
+    md = None
+
+host_home_path = os.getenv("JUPYTERHUB_USERS_HOME", "")
+share_path = os.getenv("JUPYTERHUB_SHARE", "")
+data_path = os.getenv("JUPYTERHUB_DATA", "")
+uirapuru_path = os.getenv("JUPYTERHUB_UIRAPURU", "")
+http_port = int(os.getenv("JUPYTERHUB_PORT", "8000"))
+ssl_port = int(os.getenv("JUPYTERHUB_SSL_PORT", "8443"))
+ip = os.getenv("JUPYTERHUB_IP", "150.165.37.54")
+
+announcement_file = "/srv/jupyterhub/announcement.txt"
+announcement_text = ""
+if os.path.exists(announcement_file):
+    with open(announcement_file, "r", encoding="utf-8") as f:
+        announcement_text = f.read()
+
+
+def render_announcement(text):
+    if not text:
+        return ""
+    escaped_text = str(escape(text))
+    if md:
+        rendered = md(
+            escaped_text,
+            extensions=["nl2br", "sane_lists", "fenced_code", "tables"],
+        )
+    else:
+        rendered = escaped_text.replace("\n", "<br>\n")
+    return Markup(f"<div class='announcement-box'>{rendered}</div>")
+
+
+announcement = render_announcement(announcement_text)
+
+c = get_config()
+
+# ======================================================
+# JupyterHub - Configurações Gerais
+# ======================================================
+c.JupyterHub.bind_url = f"http://0.0.0.0:{http_port}"
+c.JupyterHub.external_url = f"https://150.165.37.54:{ssl_port}"
+
+c.JupyterHub.hub_ip = "0.0.0.0"
+c.JupyterHub.hub_port = 8081
+
+# Estamos atrás de um proxy SSL (nginx)
+c.JupyterHub.trust_xheaders = True
+
+# Logo e customização
+c.JupyterHub.template_paths = ["/srv/jupyterhub/custom"]
+c.ConfigurableHTTPProxy.auth_token = "/srv/jupyterhub/proxy_auth_token"
+c.JupyterHub.cookie_secret_file = "/srv/jupyterhub/jupyterhub_cookie_secret"
+c.JupyterHub.extra_static_paths = ["/srv/jupyterhub/custom"]
+c.JupyterHub.logo_file = "/srv/config/customization/BINGO_LOGO_JHUB.png"
+c.JupyterHub.template_vars = {
+    "announcement": announcement
+}
+c.JupyterHub.tornado_settings = {
+    "headers": {
+        "Content-Security-Policy": f"frame-ancestors 'self' https://{ip}:{ssl_port}"
+    }
+}
+
+# Tema escuro na página de login
+os.makedirs("/srv/jupyterhub/static", exist_ok=True)
+with open("/srv/jupyterhub/static/custom.css", "w") as f:
+    f.write("""
+    body {
+        background-color: #1e1e1e !important;
+        color: #e0e0e0 !important;
+    }
+    .container {
+        background-color: #2d2d2d !important;
+        border-radius: 8px;
+        padding: 2rem;
+    }
+    .announcement-box {
+        background-color: #1a1a1a;
+        border: 1px solid #3a3a3a;
+        border-left: 4px solid #F37726;
+        border-radius: 6px;
+        padding: 12px 16px;
+        margin: 12px 0 20px 0;
+        white-space: normal;
+        line-height: 1.5;
+    }
+    .announcement-box p {
+        margin: 0 0 0.6rem 0;
+    }
+    .announcement-box p:last-child {
+        margin-bottom: 0;
+    }
+    .announcement-box ul,
+    .announcement-box ol {
+        margin: 0.25rem 0 0.75rem 1.25rem;
+    }
+    .announcement-box code {
+        background: #2b2b2b;
+        padding: 0.1rem 0.25rem;
+        border-radius: 4px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .announcement-box pre {
+        background: #2b2b2b;
+        padding: 0.75rem;
+        border-radius: 6px;
+        overflow-x: auto;
+    }
+    .announcement-box a {
+        color: #F8A15A;
+        text-decoration: underline;
+    }
+    .btn-jupyter {
+        background-color: #F37726 !important;
+        border-color: #F37726 !important;
+    }
+    """)
+
+# ======================================================
+# Autenticação - GitHub OAuth
+# ======================================================
+c.JupyterHub.authenticator_class = GitHubOAuthenticator
+
+# Secrets via variáveis de ambiente (definidas em .env)
+c.GitHubOAuthenticator.client_id = os.getenv("GITHUB_CLIENT_ID", "Ov23liPTSQcqwOml0UHB")
+c.GitHubOAuthenticator.client_secret = os.getenv(
+    "GITHUB_CLIENT_SECRET", "992502f16f746a84aed7f3480cd444c35d5450b1"
+)
+
+# URL PÚBLICA EXATA (porta 8443!)
+c.GitHubOAuthenticator.oauth_callback_url = os.getenv(
+    "OAUTH_CALLBACK_URL", "https://150.165.37.54:8443/hub/oauth_callback"
+)
+
+# Restrições de acesso
+c.GitHubOAuthenticator.allowed_organizations = {os.getenv("GITHUB_ORG", "BINGO-PB")}
+c.GitHubOAuthenticator.allow_all = False
+
+# Todos os membros da organização BINGO-PB têm acesso
+# Apenas administradores específicos
+admin_users_str = os.getenv("ADMIN_USERS", "lbarosi,barosil")
+c.Authenticator.admin_users = set(admin_users_str.split(","))
+
+
+# ======================================================
+# Spawner - Docker
+# ======================================================
+def create_dir_hook(spawner):
+    """Create directory"""
+    username = spawner.user.name  # get the username
+    volume_path = os.path.join("/home/", username)
+    c.log.info(f"Creating directory: {volume_path} for user: {username}")
+
+    if not os.path.exists(volume_path):
+        os.mkdir(volume_path)
+        shutil.chown(volume_path, user=username, group="users")
+
+
+# Necessário para passar parâmetros para o container rodar com o nome do usuário.
+class JHUBDockerSpawner(DockerSpawner):
+    def start(self):
+        self.notebook_dir = f"/home/{self.user.name}/"
+        self.volumes = {
+            f"{host_home_path}/{self.user.name}": {
+                "bind": f"{self.notebook_dir}",
+                "mode": "rw",
+            },
+            f"{share_path}": {"bind": f"{self.notebook_dir}share", "mode": "rw"},
+            f"{uirapuru_path}": {"bind": "/tmp/uirapuru", "mode": "rw"},
+            f"{data_path}": {"bind": "/tmp/data", "mode": "ro"},
+        }
+        if self.user.name in ["hvenjhubadmin", "lbarosi"]:
+            self.environment = {
+                "NB_USER": self.user.name,
+                "CHOWN_HOME": "yes",
+                "CHOWN_HOME_OPTS": "-R",
+                "GRANT_SUDO": "yes",
+            }
+        else:
+            self.environment = {
+                "NB_USER": self.user.name,
+                "CHOWN_HOME": "yes",
+                "CHOWN_HOME_OPTS": "-R",
+            }
+        return super().start()
+
+
+def get_image_allowlist(Spawner):
+    """
+    Load the allowlist file and provide the mappings as options to users
+    """
+    CONF = "/srv/jupyterhub/"
+    file = os.path.join(CONF, "images.json")
+    with open(file) as ff:
+        images = json.load(ff)
+    return images
+
+
+c.JupyterHub.spawner_class = JHUBDockerSpawner
+
+Spawner = c.JupyterHub.spawner_class
+
+Spawner.client_kwargs = {"base_url": "unix:///run/docker.sock"}
+Spawner.remove_containers = True
+# Spawner.hub_ip = os.getenv('HUB_IP', 'jupyterhub')
+c.spawner.pre_spawn_hook = create_dir_hook
+
+c.Spawner.allowed_images = get_image_allowlist
+
+# Imagem padrão se nenhuma for selecionada
+Spawner.args = [
+    f"--ServerApp.allow_origin=https://{ip}:f{ssl_port}",
+    "--ServerApp.allow_credentials=True",
+]
+
+Spawner.network_name = "jupyterhub-net"
+Spawner.use_internal_ip = True
+Spawner.hub_connect_ip = "jupyterhub"
+Spawner.default_url = "/lab"
+Spawner.hub_ip_connect = "jupyterhub"
+Spawner.remove = True
+Spawner.http_timeout = 300
+Spawner.extra_create_kwargs = {
+    "user": "root",
+}
+
+Spawner.tty = True
+Spawner.stdin_open = True
+
+# c.JupyterHub.load_roles = [
+#     {
+#         "name": "list-and-cull",  # name the role
+#         "services": [
+#             "idle-culler",  # assign the service to this role
+#         ],
+#         "scopes": [
+#             # declare what permissions the service should have
+#             "list:users",  # list users
+#             "read:users:activity",  # read user last-activity
+#             "read:servers",
+#             "delete:servers",
+#             "admin:users",
+#             "admin:servers",  # start/stop servers
+#         ],
+#     }
+# ]
+
+# c.JupyterHub.services = [
+#     {
+#         "name": "idle-culler",
+#         "command": [
+#             sys.executable,
+#             "-m",
+#             "jupyterhub_idle_culler",
+#             "--timeout=3600",
+#         ],
+#         # "admin": True,
+#     }
+# ]
+
+
+# JupyterHub BINGO - Environment Configuration
+JUPYTERHUB_IP=150.165.37.54
+JUPYTERHUB_PORT=8000
+JUPYTERHUB_SSL_PORT=8443
+JUPYTERHUB_CONTAINER_NAME=jupyterhub
+JUPYTERHUB_DATA=/data
+JUPYTERHUB_USERS_HOME=/jupyterhub/home
+JUPYTERHUB_SHARE=/jupyterhub/share
+JUPYTERHUB_UIRAPURU=/jupyterhub/uirapuru
+
+
+# GitHub OAuth
+GITHUB_CLIENT_ID=Ov23liPTSQcqwOml0UHB
+GITHUB_CLIENT_SECRET=992502f16f746a84aed7f3480cd444c35d5450b1
+OAUTH_CALLBACK_URL=https://150.165.37.54:8443/hub/oauth_callback
+GITHUB_ORG=BINGO-PB
+ADMIN_USERS=lbarosi,barosil
+BINGO_GID=1001
+CONFIGPROXY_AUTH_TOKEN=e203e5f3af9d46fd171e931cf055fac6693a8fadb267e495c47c03d5dfe6afbc

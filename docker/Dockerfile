@@ -32,7 +32,7 @@ RUN mkdir -p /app/logs
 WORKDIR /app/AI_agent
 
 # Expose port
-EXPOSE 8600
+EXPOSE 5000
 
 # Run the application with gunicorn
-CMD ["gunicorn", "--workers=4", "--worker-class=sync", "--bind=0.0.0.0:8600", "--timeout=120", "--access-logfile=-", "--error-logfile=-", "server:app"]
+CMD ["gunicorn", "--workers=4", "--worker-class=sync", "--bind=0.0.0.0:5000", "--timeout=120", "--access-logfile=-", "--error-logfile=-", "server:app"]
