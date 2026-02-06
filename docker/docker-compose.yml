@@ -1,3 +1,9 @@
+# =========================================================================
+# ARQUIVO: /home/lbarosi/code/BINGO_SKARAB_AI/docker/docker-compose.yml
+# DESCRIÇÃO: Configuração Docker Compose para aplicação SKARAB BINGO AI
+# ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
+# =========================================================================
+
 services:
   skarab-ai:
     build:
@@ -5,12 +11,14 @@ services:
       dockerfile: docker/Dockerfile
     container_name: skarab-bingo-ai
     ports:
-      - "8600:5000"
+      - "150.165.37.54:8600:5000"
+    env_file:
+      - ../AI_agent/.env
     environment:
       - FLASK_ENV=production
       - FLASK_DEBUG=False
       - HOST=0.0.0.0
-      - PORT=5000
+      - PORT=8600
       - PROJECT_ROOT=/app
       - PYTHONUNBUFFERED=1
     volumes:
@@ -20,17 +28,16 @@ services:
       - ../AI_agent/logs:/app/logs
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      test: ["CMD", "curl", "-f", "http://localhost:8600/"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 60s
     networks:
-      - skarab-network
-      - jupyterhub-net
+      - bingo
 
 networks:
-  skarab-network:
+  bingo:
+    name: bingo
     driver: bridge
-  jupyterhub-net:
     external: true

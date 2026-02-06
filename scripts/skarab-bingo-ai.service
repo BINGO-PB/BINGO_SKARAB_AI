@@ -1,3 +1,9 @@
+# =========================================================================
+# ARQUIVO: /home/lbarosi/code/BINGO_SKARAB_AI/scripts/skarab-bingo-ai.service
+# DESCRIÇÃO: Arquivo de serviço systemd para gerenciar aplicação SKARAB BINGO
+# ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
+# =========================================================================
+
 [Unit]
 Description=SKARAB BINGO AI Assistant (Docker)
 After=network.target docker.service

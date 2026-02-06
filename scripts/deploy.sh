@@ -1,4 +1,9 @@
 #!/bin/bash
+# =========================================================================
+# ARQUIVO: /home/lbarosi/code/BINGO_SKARAB_AI/scripts/deploy.sh
+# DESCRIÇÃO: Script de deploy da aplicação SKARAB BINGO via systemd
+# ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
+# =========================================================================
 
 set -e
 

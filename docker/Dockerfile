@@ -1,3 +1,9 @@
+# =========================================================================
+# ARQUIVO: /home/lbarosi/code/BINGO_SKARAB_AI/docker/Dockerfile
+# DESCRIÇÃO: Dockerfile para build da aplicação Python Flask SKARAB BINGO AI
+# ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
+# =========================================================================
+
 FROM python:3.12-slim
 
 WORKDIR /app
@@ -26,7 +32,7 @@ RUN mkdir -p /app/logs
 WORKDIR /app/AI_agent
 
 # Expose port
-EXPOSE 5000
+EXPOSE 8600
 
 # Run the application with gunicorn
-CMD ["gunicorn", "--workers=4", "--worker-class=sync", "--bind=0.0.0.0:5000", "--timeout=120", "--access-logfile=-", "--error-logfile=-", "server:app"]
+CMD ["gunicorn", "--workers=4", "--worker-class=sync", "--bind=0.0.0.0:8600", "--timeout=120", "--access-logfile=-", "--error-logfile=-", "server:app"]
