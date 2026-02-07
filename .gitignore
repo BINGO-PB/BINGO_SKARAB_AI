@@ -1,1 +1,7 @@
 .env
+
+# CASPER dependencies cloned to src/
+src/casperfpga/
+src/katcp-python/
+src/mlib-devel/
+src/tutorials_devel/

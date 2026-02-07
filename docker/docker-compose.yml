@@ -1,11 +1,13 @@
 services:
-  skarab-ai:
+  skarab-bingo-ai:
     build:
       context: ..
       dockerfile: docker/Dockerfile
     container_name: skarab-bingo-ai
     # NÃO EXPORTA PORTAS PARA O HOST - SÓ PARA REDE DOCKER
     # O nginx acessa via rede "bingo"
+    ports:
+    - "5001:5000"
     env_file:
       - ../AI_agent/.env
     environment:
@@ -48,8 +50,8 @@ networks:
 #       context: ..
 #       dockerfile: docker/Dockerfile
 #     container_name: skarab-bingo-ai
-#     #ports:
-#       #- "0.0.0.0:5000:5000"
+#     ports:
+#       - "0.0.0.0:5000:5000"
 #     env_file:
 #       - ../AI_agent/.env
 #     environment:
