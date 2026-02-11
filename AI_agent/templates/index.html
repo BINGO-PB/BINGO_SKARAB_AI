@@ -6,6 +6,14 @@
     <title>SKARAB BINGO - AI Assistant</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        // Detect base path from current location
+        const currentPath = window.location.pathname;
+        const basePath = currentPath.includes('/app/skarab-ai') 
+            ? '/app/skarab-ai' 
+            : '';
+        console.log('Base path detected:', basePath);
+    </script>
     <style>
         * {
             box-sizing: border-box;
@@ -735,7 +743,7 @@
     <div class="container">
         <header>
             <div class="header-icon">
-                <img src="/assets/BINGO_LOGO.png" alt="BINGO Logo">
+                <img src="{{ url_for('serve_assets', filename='BINGO_LOGO.png') }}" alt="BINGO Logo">
             </div>
             <div class="header-content">
                 <h1>SKARAB BINGO</h1>
@@ -967,7 +975,7 @@
 
         async function loadFileTree() {
             try {
-                const response = await fetch('/file_tree');
+                const response = await fetch(basePath + '/file_tree');
                 const data = await response.json();
                 fileBrowser.innerHTML = '';
                 renderTree(data.tree || [], fileBrowser);
@@ -978,7 +986,7 @@
 
         async function refreshLogs() {
             try {
-                const response = await fetch('/logs?limit=200');
+                const response = await fetch(basePath + '/logs?limit=200');
                 const data = await response.json();
                 logsViewer.textContent = (data.lines || []).join('\n') || 'Sem logs no momento.';
             } catch (error) {
@@ -988,7 +996,7 @@
 
         async function refreshStats() {
             try {
-                const response = await fetch('/stats');
+                const response = await fetch(basePath + '/stats');
                 const data = await response.json();
                 totalTokensEl.textContent = data.total_tokens ?? 0;
                 
@@ -1023,7 +1031,7 @@
 
         async function loadUser() {
             try {
-                const response = await fetch('/auth/me');
+                const response = await fetch(basePath + '/auth/me');
                 const data = await response.json();
                 currentUser = data.user || null;
                 if (currentUser) {
@@ -1044,9 +1052,9 @@
 
         function handleAuth() {
             if (currentUser) {
-                window.location.href = '/auth/logout';
+                window.location.href = basePath + '/auth/logout';
             } else {
-                window.location.href = '/auth/login';
+                window.location.href = basePath + '/auth/login';
             }
         }
 
@@ -1076,7 +1084,7 @@
             typingIndicator.style.display = 'block';
 
             try {
-                const response = await fetch('/ask', {
+                const response = await fetch(basePath + '/ask', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1111,7 +1119,7 @@
         // Warning Modal Functions
         async function loadWarning() {
             try {
-                const response = await fetch('/warning');
+                const response = await fetch(basePath + '/warning');
                 const data = await response.json();
                 if (data.content) {
                     const modal = document.getElementById('warning-modal');

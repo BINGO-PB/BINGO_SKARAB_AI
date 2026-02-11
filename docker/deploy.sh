@@ -37,7 +37,7 @@ if docker compose ps | grep -q "skarab-bingo-ai.*Up"; then
     echo "✅ Container is running"
     echo ""
     echo "📊 Endpoint: http://localhost:8600"
-    echo "🔒 Proxy: https://150.165.37.54:8443/api/bingo-ai/"
+    echo "🔒 Proxy: https://150.165.37.54:8443/app/skarab-ai/"
     echo ""
     echo "📋 Logs:"
     docker compose logs skarab-ai | tail -20

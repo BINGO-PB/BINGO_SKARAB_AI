@@ -1,3 +1,8 @@
+<!--
+FILE: DEPLOYMENT.md
+DESCRIPTION: Instruções de deploy e operação em produção do SKARAB BINGO AI.
+LAST MODIFIED: 2026-02-11
+-->
 # BINGO SKARAB AI - Produção
 
 ## ✅ Status
@@ -6,7 +11,7 @@
 - **Nginx**: Integrado ao proxy reverso existente via JupyterHub
 - **Rede**: Conectado à `jupyterhub-net` interna
 - **HTTPS**: Suportado via certificado do proxy
-- **Rota**: `/api/bingo-ai/` 
+- **Rota**: `/app/skarab-ai/` 
 
 ## 📍 Acesso
 
@@ -16,15 +21,14 @@
 http://localhost:8600
 curl http://localhost:8600/
 
-# HTTPS via Nginx (porta 443)
-https://localhost:443/api/bingo-ai/
-curl -k https://localhost:443/api/bingo-ai/
+# HTTPS via Nginx (porta 8443)
+https://localhost:8443/app/skarab-ai/
+curl -k https://localhost:8443/app/skarab-ai/
 ```
 
 ### 📊 Portas Mapeadas
 - **8600** → Flask (8600:5000) - ✅ Funcional
-- **443** → Nginx BINGO (porta 443) - ✅ Configurado
-- **8443** → Nginx JupyterHub (8443:8443) - ✅ Funcional
+- **8443** → Nginx Central + JupyterHub (porta 8443) - ✅ Funcional
 
 ### Acesso Interno (Docker Network)
 ```bash
@@ -32,7 +36,7 @@ curl -k https://localhost:443/api/bingo-ai/
 curl http://skarab-bingo-ai:5000/
 
 # Via Nginx interno
-curl https://150.165.37.54/api/bingo-ai/
+curl https://150.165.37.54:8443/app/skarab-ai/
 ```
 
 
@@ -52,9 +56,20 @@ gunicorn \
 
 ### Nginx (jupyterhub.conf)
 ```nginx
-location /api/bingo-ai/ {
+location /app/skarab-ai/ {
     proxy_pass http://skarab-bingo-ai:5000/;
     # WebSocket support + buffering off para streaming
+}
+```
+
+### Nginx (skarab-ai.conf)
+```nginx
+location = /app/skarab-ai { return 301 /app/skarab-ai/; }
+location /app/skarab-ai/ {
+    proxy_set_header X-Script-Name /app/skarab-ai;
+    proxy_set_header X-Forwarded-Prefix /app/skarab-ai;
+    proxy_set_header X-Forwarded-Host $http_host;  # inclui :8443
+    proxy_set_header X-Forwarded-Port 8443;
 }
 ```
 
@@ -122,7 +137,7 @@ cd docker && docker compose logs -f skarab-ai
 | Endpoint | Protocolo | Status |
 |----------|-----------|--------|
 | `http://localhost:8600` | HTTP | ✅ Funcional |
-| `https://localhost:443/api/bingo-ai/` | HTTPS | ✅ Configurado |
+| `https://localhost:8443/app/skarab-ai/` | HTTPS | ✅ Configurado |
 | `http://localhost:8600/stats` | HTTP | ✅ Funcional |
 | `http://localhost:8600/warning` | HTTP | ✅ Funcional |
 | `http://localhost:8600/ask` | HTTP | ✅ Funcional |
@@ -131,8 +146,8 @@ cd docker && docker compose logs -f skarab-ai
 ## ⚠️ Notas Importantes
 
 1. **localhost:8600** - Acesso HTTP local direto (recomendado para desenvolvimento)
-2. **localhost:443/api/bingo-ai/** - Acesso HTTPS via Nginx (para testes)
-3. Porta **443** → Nginx BINGO | Porta **8443** → JupyterHub
+2. **localhost:8443/app/skarab-ai/** - Acesso HTTPS via Nginx (para testes)
+3. Porta **8443** → Nginx Central + JupyterHub
 4. Container está pronto para produção
 5. Use `docker compose logs` para troubleshooting
 
@@ -153,4 +168,3 @@ cd docker && docker compose logs -f skarab-ai
 5. ✅ GitHub OAuth integrado
 6. ⏳ Rate limiting (TODO)
 7. ⏳ CORS refinar (TODO)
-

@@ -27,6 +27,7 @@ from flask import (
     url_for,
 )
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from ai_backend import AIAssistant
 
@@ -79,8 +80,53 @@ app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
 app.secret_key = os.getenv("FLASK_SECRET_KEY", os.getenv("SECRET_KEY", "change-me"))
 
+# Configure ProxyFix middleware to handle reverse proxy headers correctly
+# This allows Flask to understand the correct host, scheme, and script name from the nginx proxy
+app.wsgi_app = ProxyFix(
+    app.wsgi_app,
+    x_for=1,              # Trust X-Forwarded-For header (1 proxy level)
+    x_proto=1,            # Trust X-Forwarded-Proto header
+    x_host=1,             # Trust X-Forwarded-Host header
+    x_port=1,             # Trust X-Forwarded-Port header
+    x_prefix=1,           # Trust X-Script-Name header (for path prefix)
+)
+
 # Initialize AI Assistant
 ai_assistant = AIAssistant(project_root=project_root)
+
+# ============================================================================
+# HELPER FUNCTIONS FOR URL GENERATION WITH BASE PATH
+# ============================================================================
+
+def get_base_path():
+    """Get the base path from X-Script-Name header for use in URL generation."""
+    return request.headers.get('X-Script-Name', '')
+
+
+def url_for_with_prefix(endpoint, **kwargs):
+    """Generate URL with base path prefix for reverse proxy scenarios.
+    
+    When the app is served under a path prefix (e.g., /app/skarab-ai),
+    this function ensures generated URLs include that prefix.
+    """
+    base_path = get_base_path()
+    url = url_for(endpoint, **kwargs)
+    if base_path and url.startswith(base_path):
+        return url
+    
+    # If _external=True was used, url will be absolute with scheme/host
+    # We need to insert the base path after the domain
+    if url.startswith('http'):
+        from urllib.parse import urlparse, urlunparse
+        parsed = urlparse(url)
+        if base_path and parsed.path.startswith(base_path):
+            new_path = parsed.path
+        else:
+            new_path = base_path + parsed.path
+        return urlunparse((parsed.scheme, parsed.netloc, new_path, parsed.params, parsed.query, parsed.fragment))
+    else:
+        # Relative URL - just prepend the base path
+        return base_path + url
 
 # ============================================================================
 # HELPER FUNCTIONS
@@ -269,7 +315,7 @@ def auth_login():
     params = urlencode(
         {
             "client_id": github_client_id,
-            "redirect_uri": url_for("auth_callback", _external=True),
+            "redirect_uri": url_for_with_prefix("auth_callback", _external=True),
             "scope": "read:org user:email",
             "state": state,
         }
@@ -347,7 +393,7 @@ def auth_callback():
     }
     
     logger.info(f"User logged in: {login}")
-    return redirect(url_for("index"))
+    return redirect(url_for_with_prefix("index"))
 
 
 @app.route("/auth/logout")
@@ -357,7 +403,7 @@ def auth_logout():
     if user:
         logger.info(f"User logged out: {user.get('login')}")
     session.clear()
-    return redirect(url_for("index"))
+    return redirect(url_for_with_prefix("index"))
 
 
 @app.route("/auth/me")

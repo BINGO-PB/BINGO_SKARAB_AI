@@ -39,14 +39,14 @@
 
 ### Externa (usuário)
 ```
-https://150.165.37.54:443/api/bingo-skarab-ai/
+https://150.165.37.54:8443/app/skarab-ai/
                         └─→ NGINX (nginx-proxy)
                             └─→ HTTP rotas internas
 ```
 
 ### Interna (containers - rede bingo)
 ```
-Rota: /api/bingo-skarab-ai/
+Rota: /app/skarab-ai/
 └─→ NGINX upstream: http://skarab-bingo-ai:5000/
     └─→ Flask app rodando em 0.0.0.0:5000
         ├─ GET /                  → HTML (index)
@@ -74,6 +74,5 @@ Rota: /api/bingo-skarab-ai/
 - [ ] Iniciar nginx-central com sucesso
 - [ ] Iniciar BINGO_SKARAB_AI com sucesso
 - [ ] Testar conectividade interna: `docker compose exec nginx curl http://skarab-bingo-ai:5000/`
-- [ ] Testar rota externa: `curl https://150.165.37.54/api/bingo-skarab-ai/`
+- [ ] Testar rota externa: `curl https://150.165.37.54:8443/app/skarab-ai/`
 - [ ] Verificar headers X-Forwarded-*
-

@@ -6,8 +6,6 @@ services:
     container_name: skarab-bingo-ai
     # NÃO EXPORTA PORTAS PARA O HOST - SÓ PARA REDE DOCKER
     # O nginx acessa via rede "bingo"
-    ports:
-    - "5001:5000"
     env_file:
       - ../AI_agent/.env
     environment:
@@ -38,47 +36,4 @@ networks:
     external: true
 
 
-#     # =========================================================================
-# # ARQUIVO: /home/lbarosi/code/BINGO_SKARAB_AI/docker/docker-compose.yml
-# # DESCRIÇÃO: Configuração Docker Compose para aplicação SKARAB BINGO AI
-# # ÚLTIMA MODIFICAÇÃO: 5 de fevereiro de 2026
-# # =========================================================================
-
-# services:
-#   skarab-ai:
-#     build:
-#       context: ..
-#       dockerfile: docker/Dockerfile
-#     container_name: skarab-bingo-ai
-#     ports:
-#       - "0.0.0.0:5000:5000"
-#     env_file:
-#       - ../AI_agent/.env
-#     environment:
-#       - FLASK_ENV=production
-#       - FLASK_DEBUG=False
-#       - HOST=0.0.0.0
-#       - PORT=5000
-#       - PROJECT_ROOT=/app
-#       - PYTHONUNBUFFERED=1
-#     volumes:
-#       - ../bitstream:/app/bitstream:ro
-#       - ../src:/app/src:ro
-#       - ../Nota_tecnica_SKARAB:/app/Nota_tecnica_SKARAB:ro
-#       - ../AI_agent/logs:/app/logs
-#     restart: unless-stopped
-#     healthcheck:
-#       test: ["CMD", "curl", "-f", "http://localhost:5000/"]
-#       interval: 30s
-#       timeout: 10s
-#       retries: 3
-#       start_period: 60s
-#     networks:
-#       - bingo
-
-# networks:
-#   # Bridge network shared by all services
-#   bingo:
-#     name: bingo
-#     external: true
-
+https://github.com/login/oauth/authorize?client_id=Ov23liVvqr6KUFzMJqI6&redirect_uri=https%3A%2F%2F150.165.37.54%2Fapp%2Fskarab-ai%2Fapp%2Fskarab-ai%2Fauth%2Fcallback&scope=read%3Aorg+user%3Aemail&state=Ihnfm7rnf6QtaGO_gjkp1Q

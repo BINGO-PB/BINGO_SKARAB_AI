@@ -8,8 +8,8 @@ Arquivos de containerização e orquestração para BINGO SKARAB AI.
 docker/
 ├── Dockerfile          # Build image Python + Gunicorn
 ├── docker-compose.yml  # Orquestração com volumes e networks
-├── nginx/              # Configuração Nginx reverso proxy
-│   └── bingo-ai.conf   # Rota /api/bingo-ai/
+├── nginx-central/      # Configuração Nginx reverso proxy (fora do repo)
+│   └── jupyterhub.conf # Rota /app/skarab-ai/
 └── README.md           # Este arquivo
 ```
 
@@ -43,7 +43,7 @@ docker compose down && docker compose up -d --build
 ## Endpoints
 
 - **Interno**: `http://skarab-bingo-ai:5000/`
-- **Via proxy**: `https://150.165.37.54:8443/api/bingo-ai/`
+- **Via proxy**: `https://150.165.37.54:8443/app/skarab-ai/`
 
 ## Logs
 
@@ -81,4 +81,3 @@ Intervalo: 30s | Timeout: 10s | Retries: 3
 - ✅ Gunicorn com 4 workers
 - ✅ HTTPS via proxy Nginx
 - ✅ GitHub OAuth obrigatório
-

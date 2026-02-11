@@ -1,3 +1,8 @@
+<!--
+FILE: README.md
+DESCRIPTION: Visão geral do projeto, configuração rápida e referências.
+LAST MODIFIED: 2026-02-11
+-->
 # SKARAB BINGO AI Assistant
 
 An intelligent assistant for analyzing and understanding the BINGO radio telescope's digital backend (SKARAB) architecture, firmware, and Python modules.
@@ -17,6 +22,36 @@ An intelligent assistant for analyzing and understanding the BINGO radio telesco
 - Docker & Docker Compose
 - GitHub account (BINGO-PB team member)
 - DeepSeek API key
+
+## Environment (.env)
+
+As variáveis são carregadas de `AI_agent/.env`.
+
+```bash
+# API Configuration
+API_KEY=sua_chave_de_api_aqui
+API_BASE_URL=https://api.deepseek.com/v1
+
+# Server Configuration
+FLASK_ENV=production          # development ou production
+FLASK_DEBUG=False            # True apenas em desenvolvimento
+HOST=0.0.0.0                 # Interface de escuta
+PORT=5000                    # Porta local
+
+# Project Configuration
+PROJECT_ROOT=../             # Raiz do projeto
+BITSTREAM_PATH=../bitstream  # Pasta com firmware
+SRC_PATH=../src              # Pasta com scripts Python
+
+# GitHub OAuth
+GITHUB_CLIENT_ID=seu_client_id
+GITHUB_CLIENT_SECRET=seu_client_secret
+GITHUB_TEAM=bingo-pb         # Team para autenticação
+
+# Logging
+LOG_LEVEL=INFO               # DEBUG, INFO, WARNING, ERROR
+LOG_FILE=logs/app.log        # Arquivo de log
+```
 
 ### Deploy
 
