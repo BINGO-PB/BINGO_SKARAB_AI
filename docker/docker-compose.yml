@@ -36,4 +36,3 @@ networks:
     external: true
 
 
-https://github.com/login/oauth/authorize?client_id=Ov23liVvqr6KUFzMJqI6&redirect_uri=https%3A%2F%2F150.165.37.54%2Fapp%2Fskarab-ai%2Fapp%2Fskarab-ai%2Fauth%2Fcallback&scope=read%3Aorg+user%3Aemail&state=Ihnfm7rnf6QtaGO_gjkp1Q
