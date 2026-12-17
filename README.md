@@ -5,6 +5,10 @@ LAST MODIFIED: 2026-02-11
 -->
 # SKARAB BINGO AI Assistant
 
+[![CI](https://github.com/BINGO-PB/BINGO_SKARAB_AI/actions/workflows/ci.yml/badge.svg)](https://github.com/BINGO-PB/BINGO_SKARAB_AI/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
+
 An intelligent assistant for analyzing and understanding the BINGO radio telescope's digital backend (SKARAB) architecture, firmware, and Python modules.
 
 ## Features

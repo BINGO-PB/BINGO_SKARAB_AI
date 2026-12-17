@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the metadata from this file
+  and reference the BINGO Collaboration.
+type: software
+title: "BINGO_SKARAB_AI — AI assistant for the BINGO SKARAB backend"
+authors:
+  - name: "BINGO Collaboration"
+  - name: "BINGO-PB Team"
+    website: "https://bingotelescope.org"
+  - family-names: "Batista"
+    given-names: "Rafael"
+    affiliation: "BINGO Collaboration"
+  - family-names: "Zhang"
+    given-names: "Jiajun"
+    affiliation: "BINGO Collaboration"
+  - family-names: "Barosi"
+    given-names: "Luciano"
+    affiliation: "Universidade Federal de Campina Grande (UFCG) / BINGO-PB"
+repository-code: "https://github.com/BINGO-PB/BINGO_SKARAB_AI"
+url: "https://bingotelescope.org"
+abstract: >-
+  Intelligent assistant for analyzing and understanding the BINGO radio telescope digital backend (SKARAB), with code analysis, interactive chat and metrics.
+keywords:
+  - radio astronomy
+  - cosmology
+  - BINGO telescope
+  - 21cm intensity mapping
+license: MIT
+version: "0.1.0"
+date-released: 2026-12-17
